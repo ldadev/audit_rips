@@ -1,13 +1,6 @@
 # 🏥 Sistema de Auditoría y Gestión de Archivos RIPS
 
 
-### 🔑 Inicio de sesión
-
-![Pantalla de seguridad](DOCS/IMAGES/login_rips.png)
-
-
-### 📂 Gestión de archivos
-
 ![Descarga y validación de archivos RIPS](DOCS/IMAGES/tabla_rips.png)
 
 Este repositorio contiene el código fuente de un sistema desarrollado en
