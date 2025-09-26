@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Archivos RIPS</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background:#f5f6fa;
+  }
+
+  /* ===== LOGIN ===== */
+  #auth-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background: #ecf0f1;
+  }
+
+  .auth-container .card {
+    background: white;
+    padding: 40px 30px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    width: 320px;
+    max-width: 90%;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .auth-container h2 {
+    margin-bottom: 20px;
+    font-size: 24px;
+  }
+
+  .auth-container .logo-container {
+    margin-bottom: 20px;
+  }
+
+  .auth-container .logo {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+  }
+
+  .auth-container input {
+    width: 100%;
+    padding: 12px 10px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+  }
+
+  .auth-container button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 6px;
+    background: #007bff;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 16px;
+    transition: background 0.3s;
+  }
+
+  .auth-container button:hover {
+    background: #0056b3;
+  }
+
+  .spinner {
+    display: none;
+    margin: 15px auto 0;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #3498db;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin { 100% { transform: rotate(360deg); } }
+
+  /* ===== HEADER ===== */
+  #header {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    height: 60px;
+    background: #34495e;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    box-sizing: border-box;
+    z-index: 1000;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  #header span { font-weight: bold; }
+  .user-section { display: flex; align-items: center; gap: 20px; }
+  .logout-icon {
+    background: white;
+    border: none;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    cursor: pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .logout-icon img { width:20px; height:20px; }
+
+  /* ===== PANEL RIPS ===== */
+  #panel-rips { 
+    display: none; 
+    flex-direction: column; 
+    align-items: center; 
+    justify-content: flex-start; 
+    gap: 20px; 
+    width: calc(100% - 160px); 
+    margin:auto; 
+    height: 100vh; 
+    padding: 80px 20px 40px;  /* 🔹 más espacio abajo */
+    box-sizing: border-box; 
+    overflow: hidden; 
+  }
+
+  #panel-rips .tabla-card { 
+  background: white; 
+  border-radius: 16px; 
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+  width: 90%;                /* 🔹 menos que 100%, deja márgenes laterales */
+  max-width: 1600px; 
+  height: 100%;              /* 🔹 se mantiene, no se toca */
+  padding: 20px; 
+  box-sizing: border-box; 
+  display: flex; 
+  flex-direction: column; 
+  margin: 0 auto;            /* 🔹 ahora sí queda centrada */
+}
+
+  #panel-rips .tabla-card-header { 
+    flex-shrink: 0; 
+    display: flex; 
+    flex-direction: column; 
+    gap: 10px; 
+    padding: 10px 20px; 
+  }
+
+  .tabs { display: flex; gap: 10px; border-bottom: 2px solid #ddd; margin-bottom: 10px; }
+  .tab { padding: 8px 16px; cursor: pointer; border-radius: 6px 6px 0 0; background: #f1f1f1; transition: 0.3s; user-select: none; }
+  .tab.active { background: #007bff; color: white; font-weight: bold; }
+
+  .busqueda-rips { display: flex; gap: 10px; align-items: center; justify-content: flex-start; margin-bottom:10px; }
+  .busqueda-rips input { width: 250px; padding: 8px; border: 1px solid #ccc; border-radius: 8px; }
+  .busqueda-rips button { height: 34px; font-size: 13px; border: none; border-radius: 6px; background: #007bff; color: white; cursor: pointer; transition: background 0.3s; padding: 0 10px; }
+  .busqueda-rips button:hover { background: #0056b3; }
+
+  #tablaRips { 
+    width: 100%; 
+    border-collapse: collapse; 
+    table-layout: auto; 
+    word-wrap: break-word; 
+    white-space: normal; 
+  }
+  #tablaRips th, #tablaRips td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
+
+  /* ===== Ajuste scroll tabla ===== */
+  .tabla-scroll { 
+    overflow-y: auto; 
+    overflow-x: auto; 
+    max-height: calc(100vh - 240px); /* 🔹 altura limitada mejorada */
+    margin-bottom: 20px;             /* 🔹 espacio inferior */
+    padding-bottom: 5px;             /* 🔹 evita que pegue al borde */
+  }
+
+  .paginador { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+  .paginador button { padding: 6px 12px; border: none; border-radius: 6px; background: #007bff; color: white; cursor: pointer; transition: background 0.3s; }
+  .paginador button:hover { background: #0056b3; }
+  .paginador button:disabled { background: #ccc; cursor: not-allowed; }
+
+  .grupo-global { display: flex; gap: 20px; margin-bottom: 15px; }
+  .grupo-global .tab { border-radius: 6px; }
+
+  /* ===== SPINNER GLOBAL ===== */
+  #loading-overlay {
+    display: none;  
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255,255,255,0.8);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .loading-spinner {
+    border: 6px solid #f3f3f3;
+    border-top: 6px solid #007bff;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+    margin-bottom: 10px;
+  }
+
+  
+</style>
+
+</head>
+<body>
+
+<!-- Pantalla Login -->
+<div id="auth-screen" class="auth-container">
+  <div class="card">
+    <h2>Autenticación</h2>
+    <div class="logo-container">
+      <img src="https://cdn-icons-png.flaticon.com/512/12855/12855620.png" class="logo" alt="Autenticar" width="80"/>
+    </div>
+    <input type="email" id="correo" placeholder="Correo institucional" autocomplete="email" required />
+    <input type="password" id="contrasena" placeholder="Contraseña" required/>
+    <button onclick="autenticarUsuario()">Ingresar</button>
+    <div id="auth-loader" class="spinner"></div>
+  </div>
+</div>
+
+<!-- Header -->
+<div id="header">
+  <span>BIENVENIDO AL SISTEMA DE ARCHIVOS RIPS</span>
+  <div class="user-section">
+    <div class="user-info">
+      <span id="nombreUsuario">Usuario</span>
+    </div>
+    <button class="logout-icon" onclick="cerrarSesion()" title="Cerrar sesión">
+      <img src="https://cdn-icons-png.flaticon.com/512/1176/1176434.png" alt="Cerrar sesión"/>
+    </button>
+  </div>
+</div>
+
+<!-- Panel RIPS -->
+<div id="panel-rips" class="panel">
+  <div class="tabla-card">
+    <div class="tabla-card-header">
+      <h3 style="margin:0;">Archivos RIPS</h3>
+
+      <!-- Tabs Globales -->
+      <div class="tabs grupo-global" id="tabs-globales">
+        <div class="tab active" onclick="cambiarGrupo('nueva', this)">RIPS Nueva generación</div>
+        <div class="tab" onclick="cambiarGrupo('antigua', this)">RIPS Antigua generación</div>
+      </div>
+
+      <!-- Tabs Secundarias -->
+      <div class="tabs" id="tabs-secundarias"></div>
+
+      <!-- Barra de búsqueda -->
+      <div class="busqueda-rips">
+        <input id="busquedaRips" type="text" placeholder="🔍 Buscar por identificación o factura">
+        <button onclick="buscarRegistro()">Buscar</button>
+        <button onclick="limpiarFiltro()">Limpiar</button>
+        <button onclick="descargarArchivoRips()">Descargar todo</button>
+        <button onclick="descargarArchivoFiltrado()">Descargar filtro</button>
+      </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="tabla-scroll">
+      <table id="tablaRips">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Paginador -->
+    <div class="paginador">
+      <button onclick="paginaAnterior()">⬅ Anterior</button>
+      <span id="pagina-info"></span>
+      <button onclick="paginaSiguiente()">Siguiente ➡</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== VARIABLES ===== */
+let correoUsuario = "";
+let grupoActual = "nueva";
+let tablaActual = "medicamentos";
+const PAGE_SIZE = 100;
+let paginaActual = 1;
+let totalPaginas = 1;
+let enFiltro = false;
+
+/* ====== SPINNER ====== */
+function showLoading() { document.getElementById("loading-overlay").style.display = "flex"; }
+function hideLoading() { document.getElementById("loading-overlay").style.display = "none"; }
+
+/* ====== SESIÓN ====== */
+function autenticarUsuario() {
+  const correo = document.getElementById("correo").value.trim().toLowerCase();
+  const pass = document.getElementById("contrasena").value.trim();
+
+  if (!correo) { Swal.fire("Error", "Ingrese su correo institucional", "error"); return; }
+  if (!pass) { Swal.fire("Error", "Ingrese su contraseña", "error"); return; }
+
+  document.getElementById("auth-loader").style.display = "block";
+
+  google.script.run.withSuccessHandler(response => {
+    document.getElementById("auth-loader").style.display = "none";
+
+    if (response.success) {
+      correoUsuario = correo;
+      sessionStorage.setItem("correoUsuario", correo);
+      sessionStorage.setItem("reportesAsignados", JSON.stringify(response.reportes || []));
+      sessionStorage.setItem("modulosUsuario", JSON.stringify(response.modulos || []));
+
+      document.getElementById("auth-screen").style.display = "none";
+      document.getElementById("header").style.display = "flex";
+      document.getElementById("panel-rips").style.display = "flex";
+      document.getElementById("nombreUsuario").innerText = response.nombre;
+
+      // 👉 Renderizar tabs del grupo por defecto
+      renderTabs("nueva");
+
+      // 👉 Cargar tabla inicial
+      loadRipsPage(paginaActual);
+    } else {
+      Swal.fire("Error", "Correo o contraseña incorrectos", "error");
+    }
+  }).autenticarCorreoContrasena(correo, pass);
+}
+
+function cerrarSesion() {
+  Swal.fire({
+    title: "¿Cerrar sesión?",
+    text: "Se cerrará tu sesión actual.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Sí, salir",
+    cancelButtonText: "Cancelar",
+    confirmButtonColor: "#dc3545"
+  }).then((result) => {
+    if (result.isConfirmed) {
+      correoUsuario = "";
+      sessionStorage.clear();
+      document.getElementById("header").style.display = "none";
+      document.getElementById("panel-rips").style.display = "none";
+      document.getElementById("auth-screen").style.display = "flex";
+      document.getElementById("nombreUsuario").innerText = "";
+      Swal.fire("Sesión cerrada", "Has cerrado sesión correctamente.", "success");
+    }
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const sesion = sessionStorage.getItem("correoUsuario");
+
+  document.getElementById("header").style.display = "none";
+  document.getElementById("panel-rips").style.display = "none";
+  document.getElementById("auth-screen").style.display = "flex";
+
+  if (sesion) {
+    google.script.run.withSuccessHandler(response => {
+      if (response.valid) {
+        correoUsuario = sesion;
+        document.getElementById("auth-screen").style.display = "none";
+        document.getElementById("header").style.display = "flex";
+        document.getElementById("panel-rips").style.display = "flex";
+        document.getElementById("nombreUsuario").innerText = response.nombre;
+
+        // 👉 Renderizar tabs del grupo por defecto
+        renderTabs("nueva");
+
+        loadRipsPage(paginaActual);
+      } else {
+        sessionStorage.clear();
+        document.getElementById("auth-screen").style.display = "flex";
+      }
+    }).validarSesion(sesion);
+  }
+});
+
+/* ====== DATOS RIPS ====== */
+const FILES = {
+  nueva: {
+    medicamentos: "1sfEVZf8VeGrWpLD7dBGBrFvNdv2hWohU",
+    consultas: "1znkUZXD7qLIX4P6bJn1bxjfAM80HkqQS",
+    procedimientos: "114gazcKl0k8oGiIGSEOgUTbdf3FmQMTa",
+    hospitalizacion: "18aSaiphB4HFL4eAV0-PsB7ClxoJe11aS",
+    urgencias: "16yxmfhtEEjShoswudhijkN55aIz64RPh",
+    otrosservicios:"1k6sQrRFxQclVS4Nj4eezpib6uqcbh6yA"
+  },
+  antigua: {
+    medicamentos: "1kl7JSdVEXWoFneGB1jta-NMH67yyuxLr",
+    consultas: "1nWpyh2s2EXaasazQoHW0soojmX58U_3K",
+    procedimientos: "1E__SE2qF-0kiJoVbDOmyp2ALzvFwPxyR",
+    hospitalizacion: "1von1xpK8fixt7Nr3Wl8cYo2erc2QEI0U",
+    facturas: "1xKZXfu4DOtkWjttff5Bz_trhIuQS0PL6"
+  }
+};
+
+/* ====== FUNCIONES DE TABLAS ====== */
+function cambiarGrupo(grupo, tabElement) {
+  grupoActual = grupo;
+  document.querySelectorAll("#tabs-globales .tab").forEach(t => t.classList.remove("active"));
+  tabElement.classList.add("active");
+  renderTabs(grupoActual);
+  loadRipsPage(paginaActual);
+}
+
+function cambiarTabla(nombre, elemento) {
+  tablaActual = nombre;
+  paginaActual = 1;
+  enFiltro = false;
+  document.querySelectorAll("#tabs-secundarias .tab").forEach(tab => tab.classList.remove("active"));
+  elemento.classList.add("active");
+  loadRipsPage(paginaActual);
+}
+
+function loadRipsPage(page) {
+  showLoading();
+  paginaActual = page;
+  google.script.run
+    .withSuccessHandler((result) => { renderTable(result); hideLoading(); })
+    .getCsvDataPaginated(FILES[grupoActual][tablaActual], paginaActual, PAGE_SIZE);
+}
+
+function buscarRegistro() {
+  const criterio = document.getElementById("busquedaRips").value.trim();
+  if (!criterio) { 
+    Swal.fire("⚠️ Atención", "Escribe un número de identificación o factura", "warning");
+    return; 
+  }
+  enFiltro = true;
+  showLoading();
+  google.script.run
+    .withSuccessHandler((result) => { renderTable(result); hideLoading(); })
+    .buscarRegistroRips(FILES[grupoActual][tablaActual], criterio);
+}
+
+function limpiarFiltro() {
+  document.getElementById("busquedaRips").value = "";
+  enFiltro = false;
+  paginaActual = 1;
+  loadRipsPage(paginaActual);
+}
+
+function renderTable(result) {
+  const tabla = document.getElementById("tablaRips");
+  tabla.innerHTML = "";
+
+  let thead = "<thead><tr>";
+  result.headers.forEach(h => thead += `<th>${h}</th>`);
+  thead += "</tr></thead>";
+  tabla.innerHTML += thead;
+
+  let tbody = "<tbody>";
+  if (result.data.length === 0) {
+    tbody += `<tr><td colspan="${result.headers.length}" style="text-align:center; padding:15px; color:#888;">
+                🚫 No hay registros
+              </td></tr>`;
+  } else {
+    result.data.forEach(row => {
+      tbody += "<tr>";
+      row.forEach(cell => tbody += `<td>${cell}</td>`);
+      tbody += "</tr>";
+    });
+  }
+  tbody += "</tbody>";
+  tabla.innerHTML += tbody;
+
+  if (!enFiltro) {
+    totalPaginas = Math.ceil(result.total / PAGE_SIZE);
+    document.getElementById("pagina-info").innerText = `Página ${paginaActual} de ${totalPaginas}`;
+  } else {
+    document.getElementById("pagina-info").innerText = result.data.length > 0 ? "Resultados filtrados" : "Sin resultados";
+  }
+}
+
+function paginaAnterior() { if (!enFiltro && paginaActual > 1) loadRipsPage(--paginaActual); }
+function paginaSiguiente() { if (!enFiltro && paginaActual < totalPaginas) loadRipsPage(++paginaActual); }
+
+function descargarArchivoRips() {
+  google.script.run.withSuccessHandler((res) => {
+    Swal.fire({
+      title: '📥 Descargar archivo completo',
+      text: `¿Deseas descargar "${res.nombre}"?`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, descargar',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#007bff',
+      cancelButtonColor: '#6c757d'
+    }).then((result) => { if (result.isConfirmed) window.open(res.url, "_blank"); });
+  }).getDownloadUrl(FILES[grupoActual][tablaActual]);
+}
+
+function descargarArchivoFiltrado() {
+  const criterio = document.getElementById("busquedaRips").value.trim();
+  if (!criterio) { Swal.fire("⚠️ Atención", "Escribe un número de identificación o factura", "warning"); return; }
+  google.script.run.withSuccessHandler((res) => {
+    Swal.fire({
+      title: '📥 Descargar archivo filtrado',
+      text: `¿Deseas descargar "${res.nombre}" filtrado por "${criterio}"?`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, descargar',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#007bff',
+      cancelButtonColor: '#6c757d'
+    }).then((result) => { if (result.isConfirmed) window.open(res.url, "_blank"); });
+  }).getDownloadUrlFiltrado(FILES[grupoActual][tablaActual], criterio);
+}
+
+function renderTabs(grupo) {
+  const tabsContainer = document.getElementById("tabs-secundarias");
+  tabsContainer.innerHTML = "";
+  const files = FILES[grupo];
+  const keys = Object.keys(files);
+
+  keys.forEach((key, index) => {
+    const tab = document.createElement("div");
+    tab.classList.add("tab");
+    if (index === 0) { tab.classList.add("active"); tablaActual = key; }
+    tab.innerText = key.charAt(0).toUpperCase() + key.slice(1);
+    tab.onclick = () => cambiarTabla(key, tab);
+    tabsContainer.appendChild(tab);
+  });
+}
+</script>
+
+<div id="loading-overlay">
+  <div class="loading-spinner"></div>
+  Cargando datos...
+</div>
+
+</body>
+</html>
