@@ -215,29 +215,7 @@ function processRipsFromMultipleDrives(sourceFolders, outputFolderIdOrUrl) {
   Logger.log("✅ Procesamiento RIPS desde múltiples carpetas completado.");
 }
 
-/************************************************************
- * 🔹 Tests
- ************************************************************/
-function testProcessRipsMulti() {
-  const sources = [
-    "https://drive.google.com/drive/folders/1JJ85lK9WolkS9IY7Fzutu3MJ9rK1xh7O?usp=drive_link",
-    "https://drive.google.com/drive/folders/164H2fjtQ5kDG_GHFmp9JjM8D_C-cKCvr?usp=drive_link"
-  ];
-  const outputFolderId = "1suffbUOsutoK2KWecy-ttsgMyICpl2xs";
-  processRipsFromMultipleDrives(sources, outputFolderId);
-}
 
-function testIds() {
-  const source = "https://drive.google.com/drive/folders/1keoePdAKifp9h_78F7E8SiHAB3JWMden?usp=drive_link";
-  const f = ensureFolder(source);
-  Logger.log("OK carpeta origen: " + f.getName());
-}
-
-function testProcessRips() {
-  const sourceFolderId = "https://drive.google.com/drive/folders/1bpV68NhE9xBc1GmmbmntsR3acrE0Rz-o?usp=drive_link";
-  const outputFolderId = "1suffbUOsutoK2KWecy-ttsgMyICpl2xs";
-  processRipsFromDrive(sourceFolderId, outputFolderId);
-}
 
 /************************************************************
  * 🔹 Utilidades CSV (paginado + búsqueda)
