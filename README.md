@@ -1,5 +1,15 @@
 # 🏥 Sistema de Auditoría y Gestión de Archivos RIPS
 
+
+### 🔑 Inicio de sesión
+
+![Pantalla de seguridad](DOCS/IMAGES/login_rips.png)
+
+
+### 📂 Gestión de archivos
+
+![Descarga y validación de archivos RIPS](DOCS/IMAGES/tabla_rips.png)
+
 Este repositorio contiene el código fuente de un sistema desarrollado en
 **Google Apps Script** y gestionado localmente con **Clasp**.\
 El propósito principal es **buscar, filtrar y descargar archivos RIPS**
@@ -144,20 +154,6 @@ Script:
     procesados.\
 -   📂 Google Drive API → descarga y gestión de archivos RIPS.\
 -   👤 Apps Script Properties → manejo de sesión y seguridad.
-
-------------------------------------------------------------------------
-
-## 🖼️ Capturas de pantalla
-
-### 🔑 Inicio de sesión
-
-![Pantalla de seguridad](docs/images/login_rips.png)
-
-
-### 📂 Gestión de archivos
-
-![Descarga y validación de archivos RIPS](docs/images/tabla_rips.png)
-
 
 ------------------------------------------------------------------------
 
