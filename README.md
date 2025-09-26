@@ -9,7 +9,7 @@ El propósito principal es **buscar, filtrar y descargar archivos RIPS**
 de acuerdo con la normativa colombiana (resolución antigua y nueva en
 formato JSON).
 
-El sistema facilita la auditoría de datos de los rips al integrar
+El sistema facilita la adminitración de los rips al integrar
 funcionalidades de búsqueda por palabra clave, filtros dinámicos y
 descarga de resultados.\
 Además, cuenta con **protección por sesión de usuario**, garantizando
